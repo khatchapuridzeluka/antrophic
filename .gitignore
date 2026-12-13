@@ -18,6 +18,7 @@ data/index/
 logs/*.local.jsonl
 logs/usage.jsonl
 logs/answers.jsonl
+logs/tools.jsonl
 
 # Editors and OS
 .vscode/

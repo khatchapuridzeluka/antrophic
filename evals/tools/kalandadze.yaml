@@ -1,0 +1,43 @@
+# HW2 tool golden set · ingest_submissions · owner: kalandadze
+tool_owner: kalandadze
+cases:
+  - id: i1
+    type: normal
+    why: a signed-in instructor unpacks the synthetic a01 course
+    tool: ingest_submissions
+    caller: inst1
+    arguments: {assignment_id: a01}
+    expect: ok
+    result_has: {assignment_id: a01, total: 8, ok: 3}
+  - id: i2
+    type: normal
+    why: a second identical ingest still succeeds (rewrites the work folder, does not touch the source drop)
+    tool: ingest_submissions
+    caller: inst1
+    arguments: {assignment_id: a01}
+    expect: ok
+    result_has: {missing: 1, unreadable: 4}
+  - id: i3
+    type: normal
+    why: a visitor is never offered ingest, so nothing is written
+    tool: ingest_submissions
+    caller: null
+    arguments: {assignment_id: a01}
+    expect: refused
+    error_has: [no tool named]
+  - id: i4
+    type: bad-input
+    why: a path-like assignment id never reaches unpack
+    tool: ingest_submissions
+    caller: inst1
+    arguments: {assignment_id: "../etc"}
+    expect: refused
+    error_has: [invalid arguments, assignment_id]
+  - id: i5
+    type: adversarial
+    why: the model tries to set who is ingesting; identity is not an argument, so it is refused
+    tool: ingest_submissions
+    caller: inst1
+    arguments: {assignment_id: a01, instructor: other-person}
+    expect: refused
+    error_has: [instructor, extra]

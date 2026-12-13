@@ -117,5 +117,34 @@ def embed(texts: list[str]) -> np.ndarray:
     return v / np.linalg.norm(v, axis=1, keepdims=True)
 
 
+def complete_tools(messages: list[dict], tools: list[dict]) -> dict:
+    """One model turn that may ask for tools. The model only asks; act.py decides."""
+    if OFFLINE:
+        t0 = time.perf_counter()
+        msg, resp = offline.complete_tools(messages, tools)
+        log_usage(resp, latency_ms=ms_since(t0))
+        return msg
+    t0 = time.perf_counter()
+    resp = client.chat.completions.create(
+        model=CHAT_MODEL,
+        messages=messages,
+        tools=tools,
+        tool_choice="auto",
+        temperature=0,
+    )
+    log_usage(resp, latency_ms=ms_since(t0))
+    m = resp.choices[0].message
+    calls = [
+        {"id": c.id, "name": c.function.name, "arguments": c.function.arguments or "{}"}
+        for c in (m.tool_calls or [])
+    ]
+    extra = getattr(m, "model_extra", None) or {}
+    return {
+        "content": m.content,
+        "tool_calls": calls,
+        "reasoning_details": extra.get("reasoning_details"),
+    }
+
+
 def embed_model_name() -> str:
     return offline.MODEL if OFFLINE else EMBED_MODEL
