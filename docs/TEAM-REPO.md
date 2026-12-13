@@ -10,22 +10,21 @@
 
 | Member | GitHub username | Standing role |
 |---|---|---|
-| [Luka Khachapuridze] | [@khatchapuridzeluka] | Repo keeper |
-| [Luka Kalandadze] | [@kalandadze] | Spec keeper |
-| [Davit Vacheishvili] | [@Vache7722] | Eval keeper (from Week 4) |
-| [Luka Khachapuridze] | [@khatchapuridzeluka] | Feature lead (Classroom fetch, test runner, model calls) |
+| Luka Kalandadze | @kalandadze | Repo keeper |
+| Luka Khachapuridze | @khatchapuridzeluka | Spec keeper · Feature lead (Classroom fetch, test runner, model calls) |
+| Davit Vacheishvili | @Vache7722 | Eval keeper |
 
 - **Repo keeper:** owns the repo; access, settings, branch rules, CI, tags. Makes the "ask first" changes to `.github/`.
 - **Spec keeper:** `docs/spec.md` and `AGENTS.md` stay true and current.
 - **Eval keeper:** `evals/`, the golden set and the evaluation results in the README, from Week 4.
 - **Feature lead:** keeps `src/llm.py`, `src/classroom.py` and `src/runner.py` working and consistent with `AGENTS.md`.
 
-Teams of two: each person holds two roles. Roles decide who keeps a file honest, not who may touch it. At Demo Day any member answers any question about any part.
+Roles decide who keeps a file honest, not who may touch it. At Demo Day any member answers any question about any part.
 
-**Slice rota:** the person who drives the agent rotates every slice, in the order of the table above, and the reviewer is the next person in the rota, so everyone drives at least one slice before Week 4.
+**Slice rota:** the person who drives the agent rotates every slice, in the order of the table above, and the reviewer is the next person in the rota, so everyone drives at least one slice every two weeks.
 
-Our capstone in one sentence: GradeMate helps university programming instructors grade Google Classroom code submissions by fetching, unpacking and testing each one and drafting rubric-based grades and feedback that the instructor approves, so grading 30+ submissions takes minutes instead of hours.
-Repo: [link to the team repo] · Instructor access: ZA-KIU collaborator (private until HW2 is graded, public by Week 14) · Team OpenRouter key issued to: [repo keeper's name] (never paste the key here)
+Our capstone in one sentence: GradeMate helps university programming instructors grade code submissions by fetching, unpacking and testing each one and drafting rubric-based grades and feedback that the instructor approves, so grading 30+ submissions takes minutes instead of hours.
+Repo: local `antrophic` team repo · Instructor access: ZA-KIU collaborator (private until HW2 is graded, public by Week 14) · Team OpenRouter key issued to: Luka Kalandadze (never paste the key here)
 
 ---
 
