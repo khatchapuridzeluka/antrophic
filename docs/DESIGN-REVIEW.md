@@ -1,82 +1,44 @@
-# Design Review · GradeMate · team-grademate
+# GradeMate Design Review · .NET migration draft
 
-Members: Luka Kalandadze · kalandadze · Repo keeper · Luka Khachapuridze · khatchapuridzeluka · Spec keeper / Feature lead · Davit Vacheishvili · Vache7722 · Eval keeper · Graded commit: tag `design-review`
+Team roles and reviewers are listed in the [team contract](../TEAM-CONTRACT.md). This draft describes the active app and identifies where GradeMate still needs design-review evidence. The [original Python design review](https://github.com/khatchapuridzeluka/antrophic/blob/8428900cc335232ab164e168bd35e9165b9af609/docs/DESIGN-REVIEW.md) records the earlier submission.
 
-## 1 · Problem, users, success criteria
+## 1 · Problem, users, and success criteria
 
-**Problem.** Programming instructors who teach several groups spend hours per assignment collecting student work, unpacking whatever form it arrived in, running the code, checking it against the rubric, and writing feedback. AI chat helps one submission at a time; the steps around it stay manual, feedback drifts, and recurring mistakes are not tracked.
-
-**Users.** University programming instructors grading 30 or more code submissions per assignment. First user: Vache (CS lecturer). Students are affected but never use the system. Full spec: `docs/spec.md`.
-
-| # | Success criterion | Measured by | Today |
-|---|---|---|---|
-| S1 | Draft totals agree with instructor totals within ±1 on at least 8 of 10 reference rows | `evals/reference_scores.yaml` (planned) + live draft run | not yet measured; AC1–AC2 ingest green |
-| S2 | Answers about the brief/rubric/policy cite a corpus document or refuse | `evals/golden.yaml` + `evals/results/` | offline run committed |
-| S3 | Screenshot attachments are accepted only when required fields are evidenced; otherwise confirm/review/reject | `docs/confidence-policy.md`, `tests/test_checks.py` | passing |
-| S4 | Median cost per graded submission under $0.02 | `logs/usage.jsonl` | see section 5 |
+Programming instructors need to reconcile submission versions, test student programs, apply a rubric consistently, and explain their grades. GradeMate combines those steps in an instructor workspace. The team will use a synthetic Classroom course to measure agreement against independent reference grades, total time and model cost for 30 submissions, and whether the assignment CSV matches the instructor approvals. [Measurable criteria](spec.md#success-measures)
 
 ## 2 · Architecture and data flow
 
 ```mermaid
-flowchart LR
-  I[Instructor] -->|local / synthetic course| API[GradeMate]
-  API --> F[list_submissions fetch]
-  F --> U[ingest unpack .py only]
-  U --> IMG[screenshot extract]
-  IMG --> D{decide accept/confirm/review/reject}
-  D -->|review| HQ[Instructor review]
-  I -->|ask about rubric/policy| R[hybrid retrieve k=5]
-  R --> IDX[(data/index)]
-  R -->|score below threshold| REF[Refusal, no model call]
-  R --> M1[gemini: grounded answer]
-  M1 --> CC{check_citations}
-  CC -->|fails| REF
-  CC -->|passes| ANS[Answer + citations]
-  CORPUS[(data/corpus)] --> ING[python -m src.index]
-  ING --> IDX
-  U --> LATER[later: runner + draft grade]
-  LATER --> HQ
-  HQ --> CSV[approved CSV export]
+flowchart TD
+    Classroom["Read-only Classroom and Drive"] --> API["ASP.NET Core API and job worker"]
+    UI["Instructor review and approval"] <--> API
+    API <--> Storage["Postgres and local snapshots"]
+    API --> Sandbox["Isolated Java sandbox"]
+    Sandbox --> Model["Claude via recorded model calls"]
+    API --> Model
+    Model --> API
 ```
 
-| Model call | Model id | Input | Output | Validated by |
-|---|---|---|---|---|
-| embed | `openai/text-embedding-3-small` (offline: trigram-hash) | chunks at ingest, question at query | unit vectors | index refuses mismatched model (`src/index.py`) |
-| grounded answer | `google/gemini-3.8-flash` | prompt with numbered sources | `{answer, citations, grounded}` | pydantic `Reply`, then `check_citations()` |
-| screenshot extraction | `google/gemini-3.8-flash` | downscaled image + schema | value/evidence/confidence per field | pydantic `Extraction`, then `decide()` |
+The API stores submissions and assignment instructions as versioned snapshots. Java compilation and tests supply evidence for rubric grading. The model writes drafts and feedback, proposes tests and adapters, and supports chat and analysis. The job worker runs these operations and records their results. The instructor approves individual reports; assignment export selects the latest approved report for each student. The [app architecture](application/README.md#architecture) and [API guide](application/API.md) show the implementation paths. The policy endpoint ranks a synthetic corpus and returns exact cited excerpts or a refusal. An embedding-backed, model-generated path and a validated image-confidence route remain open.
 
-The refusal arrow from retrieval is the cheapest safety feature: nothing is generated when nothing relevant was found. The instructor is always in the loop for grades (`docs/decisions/0002 instructor approves every grade.md`).
+## 3 · Risks and controls
 
-## 3 · Risks and safety threats
+| Risk | Existing control and next check | Owner role |
+|---|---|---|
+| A draft assigns a wrong grade | Instructor approves each report. Compare draft scores with independent synthetic reference grades. | Eval keeper |
+| Student text tries to control the model | The grading prompt treats submissions as data. Exercise the boundary on synthetic submissions and turn a finding into a regression test. | Feature lead |
+| Student code reaches the host or network | Docker sandbox and disabled networking. Run the sandbox tests and record the result. | Feature lead |
+| Personal data reaches prompts or logs | Use synthetic courses for all evidence. Refactor the inherited identity-bearing tools and verify memory ownership and deletion. | Repo keeper |
+| Missing evidence produces a confident answer | Add source validation and refusal for retrieval, and apply the existing lab confidence policy to .NET image extraction. | Eval keeper |
 
-| Risk | What a user would see | Mitigation | Owner |
-|---|---|---|---|
-| Wrong draft grade hurts a student | incorrect total exported | instructor approval per row; no approve-all (`docs/spec.md` AC7) | Luka Khachapuridze |
-| Prompt injection in student code | inflated score | code check flags `suspicious_content`; golden / HW1 gate keeps total (`hw1/kalandadze/`, policy corpus) | Luka Kalandadze |
-| Torn / unreadable screenshot becomes "fact" | wrong failure attributed | Lab 3 confidence routing; hard fields never prefilled (`docs/confidence-policy.md`) | Luka Kalandadze |
-| Invented answer about the rubric | feedback cites nothing real | grounded answers + citation check (`src/answer.py`); golden g1 | Davit Vacheishvili |
-| Privacy leak (name/email in prompt) | personal data in logs | IDs only; synthetic fixtures (`docs/decisions/0001`) | Luka Kalandadze |
-| Provider outage / price change | drafts fail or cost spikes | usage log; fallback chain planned Week 10 | Luka Kalandadze |
+## 4 · Evaluation
 
-## 4 · Evaluation plan
-
-- Golden set: `evals/golden.yaml`, 5 questions (2 factual, 1 reasoning, 1 edge, 1 refusal), threshold 0.70.
-- Last run: offline stand-ins, `evals/results/2026-12-13-1148-offline-k5.json`: **5/5 (1.00)**. Live run with real models replaces this line when the team key is used.
-- What failed and why: nothing on this offline run. An earlier offline pass without the strengthened suspicious-content wording failed g3; we fixed the corpus (not the golden question) and re-ran.
-- By Week 11: 10 questions (3 factual, 2 reasoning, 2 edge, 2 refusal, 1 format), LLM judge from another family, CI gate blocking merges below 0.70.
+The active app includes service and sandbox tests and a comparison view for drafts and instructor reports. Run the synthetic export regression test in the migration CI. For Lab 4, run the active app on a five-question retrieval set and commit both the results and the tuning decision. The .NET policy evaluator has the ten-case rubric mix. Link passing and deliberately failing CI runs. Apply the threshold to the app that generated the answers. [Course checklist](course-status.md)
 
 ## 5 · Token budget
 
-| Feature | Model | Tokens in / out | Cost per request | Latency | Source |
-|---|---|---|---|---|---|
-| grounded `/ask` | gemini-3.8-flash + embed | ~1,500 / 150 (est.) | ~$0.002 | to measure live | prompt size; median from `logs/usage.jsonl` after live run |
-| screenshot extract | gemini-3.8-flash | ~1,200 / 200 (est.) | under $0.005 | under 8 s target | `docs/multimodal-spec.md` |
-| index corpus | text-embedding-3-small | once per rebuild | under $0.001 | seconds | ingest run |
+`RecordingLanguageModel` and the model usage view provide token counts and latency. The team will collect a 30-submission synthetic run with the model and pricing recorded. Derive the monthly estimate by multiplying the measured mean grading cost by expected assignments and submissions. Compare retrieval against full-context input on the same questions and publish the token, cost, latency, and quality differences. This draft carries no measured budget for the migration branch. [Usage recorder](../src/GradeMate.Application/Services/RecordingLanguageModel.cs)
 
-Monthly at 240 submissions (spec napkin math) × ~$0.011 draft path ≈ **$2.64/month** for grading tokens, plus a few dollars for instructor Q&A over the corpus. Putting the whole corpus in every prompt would cost far more per question (`Lab-4/resources/rag-or-long-context.md` arithmetic).
+## 6 · Team, roles, and decisions
 
-## 6 · Team, roles and decisions
-
-- Team contract: `TEAM-CONTRACT.md` · roles: `docs/TEAM-REPO.md` section 1
-- Decision records: `docs/decisions/0001 synthetic student data.md` · `docs/decisions/0002 instructor approves every grade.md` · `docs/decisions/0003 only python source files are ingested.md` · `docs/decisions/0004-hybrid-retrieval.md` · `docs/decisions/0005-k-equals-5.md`
-- Next: Week 5 wraps fetch/ingest/runner as tools (MCP). Spec keeper drives the first tool slice; eval keeper owns golden growth.
+Follow the team workflow for reviewed changes. Maintain the evidence and individual homework in their existing course paths. [Team rules](TEAM-REPO.md) · [Delegation log](delegation-log.md) · [Instructor approval decision](<decisions/0002 instructor approves every grade.md>) · [.NET migration decision](decisions/0006-adopt-dotnet.md)

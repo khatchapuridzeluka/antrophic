@@ -1,5 +1,7 @@
 # Multimodal spec · Submission screenshot / diagram extraction
 
+> This document describes the Python lab implementation. See the [course checklist](course-status.md) for the .NET migration.
+
 ## 1 · The input
 
 - **What the user has in their hand:** a screenshot of failing tests, a flowchart, or a UI capture attached to a programming submission.

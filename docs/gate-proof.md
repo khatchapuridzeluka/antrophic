@@ -1,5 +1,7 @@
 # GradeMate golden-set gate
 
+> This document describes the Python lab implementation. See the [course checklist](course-status.md) for the .NET migration.
+
 The [golden set](../evals/golden.yaml) contains three factual, two reasoning, two edge, two refusal and one format item. The current [CI workflow](../.github/workflows/ci.yml) indexes the synthetic course and runs the offline gate. The offline answerer uses extractive generation, and `offline/source-support` checks required phrases in the answer and cited chunks. The live runner supports a separate model judge through `GRADEMATE_JUDGE_MODEL`.
 
 | Run | Reproduction | Result | Evidence |

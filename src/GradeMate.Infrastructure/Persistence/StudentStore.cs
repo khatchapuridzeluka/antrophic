@@ -1,0 +1,34 @@
+using Microsoft.EntityFrameworkCore;
+using GradeMate.Application.Interfaces;
+using GradeMate.Domain.Ingestion;
+using GradeMate.Domain.Profiling;
+
+namespace GradeMate.Infrastructure.Persistence;
+
+public class StudentStore(AppDbContext db) : IStudentStore
+{
+    public async Task<IReadOnlyList<Student>> FindByExternalIdsAsync(
+        SubmissionSource source, IReadOnlyCollection<string> externalUserIds, CancellationToken cancellationToken = default) =>
+        await db.Students
+            .Include(s => s.Enrollments)
+            .Where(s => s.Source == source && externalUserIds.Contains(s.ExternalUserId))
+            .ToListAsync(cancellationToken);
+
+    public async Task<IReadOnlyList<Student>> GetEnrolledAsync(
+        SubmissionSource source, string courseId, CancellationToken cancellationToken = default) =>
+        await db.Students
+            .Include(s => s.Enrollments)
+            .Where(s => s.Source == source && s.Enrollments.Any(e => e.CourseId == courseId && e.Active))
+            .ToListAsync(cancellationToken);
+
+    public async Task<IReadOnlyList<Student>> GetByCourseAsync(
+        SubmissionSource source, string courseId, CancellationToken cancellationToken = default) =>
+        await db.Students
+            .Include(s => s.Enrollments)
+            .Where(s => s.Source == source && s.Enrollments.Any(e => e.CourseId == courseId))
+            .ToListAsync(cancellationToken);
+
+    public void Add(Student student) => db.Students.Add(student);
+
+    public Task SaveChangesAsync(CancellationToken cancellationToken = default) => db.SaveChangesAsync(cancellationToken);
+}

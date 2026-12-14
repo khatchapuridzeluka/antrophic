@@ -1,5 +1,7 @@
 # Supervised assignment intake
 
+> This document describes the Python lab implementation. See the [course checklist](course-status.md) for the .NET migration.
+
 1. Prepare intake for a local GradeMate assignment and show the instructor what will be unpacked.
 2. The model can list submissions and propose ingest through the existing tool contracts.
 3. Ingest through `/plan` waits for the instructor to confirm its action ID through `/plan/confirm`.

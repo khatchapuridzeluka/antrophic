@@ -1,5 +1,7 @@
 # Tool contracts · GradeMate
 
+> This document describes the Python lab implementation. See the [course checklist](course-status.md) for the .NET migration.
+
 ## `list_submissions` · Lab 5 team tool
 
 **In one sentence, for the model:** List every enrolled student for one assignment with state and attachment count. Reads only.

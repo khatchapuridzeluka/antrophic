@@ -1,5 +1,7 @@
 # Instructor session state
 
+> This document describes the Python lab implementation. See the [course checklist](course-status.md) for the .NET migration.
+
 | Data | Purpose and scope | Lifetime | Written when | Deletion and location |
 |---|---|---|---|---|
 | Question and answer pairs | Support a follow-up in the same authenticated instructor session. The newest prior question is included when `follow_up` is true. | One hour and at most six pairs per session. | `POST /chat` with `remember` set to true. | `DELETE /me/memory` with the session header. Stored in `turns` in `data/memory.sqlite3` by default. |

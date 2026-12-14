@@ -17,7 +17,7 @@
 - **Repo keeper:** owns the repo; access, settings, branch rules, CI, tags. Makes the "ask first" changes to `.github/`.
 - **Spec keeper:** `docs/spec.md` and `AGENTS.md` stay true and current.
 - **Eval keeper:** `evals/`, the golden set and the evaluation results in the README, from Week 4.
-- **Feature lead:** keeps `src/llm.py`, `src/classroom.py` and `src/runner.py` working and consistent with `AGENTS.md`.
+- **Feature lead:** keeps the .NET model adapter, Classroom adapter, and sandbox in `src/GradeMate.Infrastructure/` working and consistent with `AGENTS.md`.
 
 Roles decide who keeps a file honest, not who may touch it. At Demo Day any member answers any question about any part.
 
@@ -39,10 +39,11 @@ One repo per team, for the whole semester. Create missing folders now; an empty 
 ├── TEAM-CONTRACT.md             signed by every member, end of Week 3
 ├── .env.example                 every variable name the app needs, with non-secret defaults only
 ├── .gitignore                   .env, .venv, __pycache__, node_modules, data you must not share
-├── requirements.txt             or package.json (Node teams: adapt ci.yml in Lab 2 and show me)
-├── pytest.ini                   tells pytest to collect tests/ only
+├── GradeMate.sln                .NET application and test projects
+├── frontend/                    React application
+├── requirements.txt, pytest.ini  Python checkpoint verification
 ├── .github/
-│   ├── workflows/ci.yml         runs tests/ on every push and pull request; HW2 adds a check (Weeks 5 to 7), evals join in Week 11
+│   ├── workflows/               .NET CI and golden gate alongside earlier Python checks
 │   ├── pull_request_template.md the review checklist
 │   └── ISSUE_TEMPLATE/slice.md  one issue per slice
 ├── src/                         product code (the Week 5 tools and MCP server live here too)

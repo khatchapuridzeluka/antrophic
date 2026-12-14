@@ -1,5 +1,7 @@
 # Retrieval spec · GradeMate
 
+> This document describes the Python lab implementation. See the [course checklist](course-status.md) for the .NET migration.
+
 ## 1 · What the documents are
 
 | Folder in `data/corpus/` | What is in it | Who owns the real version | How often it changes | Documents |
