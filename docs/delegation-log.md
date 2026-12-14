@@ -36,3 +36,53 @@
 - With the code restored, all 22 passed.
 - A demo `ingest` on the committed course gives the same 8 results as the tests, and no `escape.py` was written anywhere.
 - Driver's own Gate 2 run, in PowerShell on Windows: `pytest -q tests` gave `22 passed in 0.83s`.
+
+---
+
+## #2 · Lab 3 multimodal: screenshot extract + decide · slice-lab3-multimodal
+
+**Driver:** Luka Kalandadze · **Reviewer:** (pending teammate) · **Agent:** Cursor Composer
+
+**What we asked.** Implement Lab 3 for GradeMate: multimodal spec and confidence policy for submission screenshots/diagrams; `src/extract.py`, pure `decide()` in `src/checks.py`, downscale, `src/llm.py` with logging; four synthetic test images; offline unit tests for `decide()`.
+
+**What came back wrong / what we fixed by hand.**
+- First pass risked putting a model call inside `decide()`; kept `decide()` pure with enum and evidence checks only.
+- Quiet Hours / Wi-Fi notice must reject via content words, not only via `relevance=unrelated`.
+- Images are synthetic JPEGs generated with Pillow (no faces, no personal data).
+
+**How we verified.** `GRADEMATE_OFFLINE=1 pytest -q tests/test_checks.py tests/test_images_downscale.py`
+
+---
+
+## #3 · Lab 4 RAG + golden set · slice-lab4-rag
+
+**Driver:** Luka Kalandadze · **Reviewer:** (pending teammate) · **Agent:** Cursor Composer
+
+**What we asked.** Implement Lab 4: retrieval spec, corpus under `data/corpus/`, chunk/index/retrieve/answer with citation checks and refusal, offline embed stand-in, `evals/golden.yaml` + `evals/run_golden.py`, Design Review draft, decisions 0004/0005.
+
+**What came back wrong / what we fixed by hand.**
+- Env vars renamed from CampusPulse defaults to `GRADEMATE_*`.
+- `complete_json` must accept optional `image` so Lab 3 and Lab 4 share one `llm.py`.
+- Golden set composition fixed to 2 factual / 1 reasoning / 1 edge / 1 refusal about GradeMate sources only.
+
+**How we verified.** Offline index build + `python -m evals.run_golden` and `pytest -q tests`.
+
+---
+
+## #4 · Lab 5 tools + HW2 ingest_submissions · slice-hw2-kalandadze
+
+**Driver:** Luka Kalandadze · **Reviewer:** (pending teammate) · **Agent:** Cursor Composer
+
+**What we asked.** Build Lab 5 tool infra (contracts, call_tool, MCP, golden runner) and wrap `unpack.ingest` as HW2 tool `ingest_submissions` with five golden cases including adversarial identity injection.
+
+**What came back wrong.** First sketch exposed `source`/`work` paths as tool arguments. Replaced with server env roots and `assignment_id` only. Instructor identity attempted as an argument in an early schema — removed; `Resolve` / header only.
+
+**How we verified.** `GRADEMATE_OFFLINE=1 pytest -q tests` including `tests/test_tool_golden.py` and `tests/test_mcp.py`.
+
+---
+
+## Course catch-up · December 14, 2026
+
+**Delegated to Codex.** Compared the course briefs against the checked-out branches, added explicit session memory, structured model streaming and supervised intake, wired model fallback into grounded Q&A, and recorded offline gate evidence in the audit.
+
+**Verification.** Offline tests cover session scope, expiry and deletion, write confirmation and its four-step limit, provider fallback, and the source-support judge. The default golden run passed 10/10. Disabling retrieval produced 2/10 and exit status 1. Teammate review and live provider measurements are pending.

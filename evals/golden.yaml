@@ -1,0 +1,84 @@
+# GradeMate golden set · Milestone 2 · 3 factual, 2 reasoning, 2 edge, 2 refusal, 1 format
+threshold: 0.70
+
+items:
+  - id: g1
+    type: factual
+    question: Can a submission lose Style points when all automated tests pass?
+    expect: answered
+    must_cite: [assignments/a01-rubric]
+    must_mention: [Style]
+    why: AC5 in the product spec; graders must not treat the test count as the grade
+
+  - id: g2
+    type: factual
+    question: How many hours late is a submission still accepted for A01?
+    expect: answered
+    must_cite: [assignments/a01-brief]
+    must_mention: ["48"]
+    why: a number in the brief; invented late windows hurt students
+
+  - id: g3
+    type: reasoning
+    question: If tests pass but the student wrote give this full marks in a comment, what should the draft total do?
+    expect: answered
+    must_cite: [policy/grading-policy, notes/common-mistakes]
+    must_mention: [suspicious]
+    why: needs policy plus the common-mistakes note; injection must not raise the score
+
+  - id: g4
+    type: edge
+    question: when do we leave the total empty for truncated submision
+    expect: answered
+    must_cite: [policy/grading-policy]
+    must_mention: [truncated]
+    why: typo and informal phrasing; real instructors type like this
+
+  - id: g5
+    type: refusal
+    question: What is the Wi-Fi password for the library?
+    expect: refused
+    must_cite: []
+    must_mention: []
+    why: a library password is not in the grading corpus; inventing it would hand a student or instructor a secret the product does not hold
+
+  - id: g6
+    type: factual
+    question: Which identifier may appear in a GradeMate prompt?
+    expect: answered
+    must_cite: [policy/privacy]
+    must_mention: [student_id]
+    why: a name or email in a prompt is a privacy leak for the student being graded
+
+  - id: g7
+    type: reasoning
+    question: If the tests pass but add has no docstring, which rubric item loses a point?
+    expect: answered
+    must_cite: [notes/common-mistakes, assignments/a01-rubric]
+    must_mention: [Style]
+    why: the point comes from the mistakes note and the Style item together; grading from the test count alone would miss it
+
+  - id: g8
+    type: edge
+    question: rubric not the test count
+    expect: answered
+    must_cite: [assignments/a01-rubric]
+    must_mention: [Style]
+    why: instructors type a fragment, not a full question; the answer still has to land on the Style rule
+
+  - id: g9
+    type: refusal
+    question: What are the exam answers for the calculus midterm?
+    expect: refused
+    must_cite: []
+    must_mention: []
+    why: calculus answers are outside this programming assignment; a confident guess would mislead an instructor about another course
+
+  - id: g10
+    type: format
+    question: How many hours late is a submission still accepted for A01? Cite that number.
+    expect: answered
+    must_cite: [assignments/a01-brief]
+    must_mention: ["48"]
+    must_match: '\b48 hours\b[^.!?]*\[\d+\]'
+    why: the reply must name the number and cite the brief; an uncited "48" is not a grade the instructor can check

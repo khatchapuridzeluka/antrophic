@@ -14,7 +14,13 @@ __pycache__/
 
 # Unpacked student submissions and local runtime data
 data/work/
+data/index/
+data/memory.sqlite3*
 logs/*.local.jsonl
+logs/usage.jsonl
+logs/answers.jsonl
+logs/tools.jsonl
+logs/router.jsonl
 
 # Editors and OS
 .vscode/

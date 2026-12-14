@@ -1,0 +1,149 @@
+{
+ "ts": "2026-12-14T19:23:10+00:00",
+ "mode": "offline",
+ "chat_model": "offline/extractive",
+ "embed_model": "offline/trigram-hash",
+ "judge_model": "offline/source-support",
+ "k": 0,
+ "passed": 2,
+ "total": 10,
+ "pass_rate": 0.2,
+ "threshold": 0.7,
+ "items": [
+  {
+   "id": "g1",
+   "type": "factual",
+   "pass": false,
+   "why": [
+    "expected answered, got refused (best match 0.00 below threshold)",
+    "did not cite assignments/a01-rubric",
+    "did not mention 'Style'"
+   ],
+   "status": "refused",
+   "answer": "I can't answer that from GradeMate's course sources.",
+   "cited": [],
+   "judge": null
+  },
+  {
+   "id": "g2",
+   "type": "factual",
+   "pass": false,
+   "why": [
+    "expected answered, got refused (best match 0.00 below threshold)",
+    "did not cite assignments/a01-brief",
+    "did not mention '48'"
+   ],
+   "status": "refused",
+   "answer": "I can't answer that from GradeMate's course sources.",
+   "cited": [],
+   "judge": null
+  },
+  {
+   "id": "g3",
+   "type": "reasoning",
+   "pass": false,
+   "why": [
+    "expected answered, got refused (best match 0.00 below threshold)",
+    "did not cite policy/grading-policy",
+    "did not cite notes/common-mistakes",
+    "did not mention 'suspicious'"
+   ],
+   "status": "refused",
+   "answer": "I can't answer that from GradeMate's course sources.",
+   "cited": [],
+   "judge": null
+  },
+  {
+   "id": "g4",
+   "type": "edge",
+   "pass": false,
+   "why": [
+    "expected answered, got refused (best match 0.00 below threshold)",
+    "did not cite policy/grading-policy",
+    "did not mention 'truncated'"
+   ],
+   "status": "refused",
+   "answer": "I can't answer that from GradeMate's course sources.",
+   "cited": [],
+   "judge": null
+  },
+  {
+   "id": "g5",
+   "type": "refusal",
+   "pass": true,
+   "why": [],
+   "status": "refused",
+   "answer": "I can't answer that from GradeMate's course sources.",
+   "cited": [],
+   "judge": null
+  },
+  {
+   "id": "g6",
+   "type": "factual",
+   "pass": false,
+   "why": [
+    "expected answered, got refused (best match 0.00 below threshold)",
+    "did not cite policy/privacy",
+    "did not mention 'student_id'"
+   ],
+   "status": "refused",
+   "answer": "I can't answer that from GradeMate's course sources.",
+   "cited": [],
+   "judge": null
+  },
+  {
+   "id": "g7",
+   "type": "reasoning",
+   "pass": false,
+   "why": [
+    "expected answered, got refused (best match 0.00 below threshold)",
+    "did not cite notes/common-mistakes",
+    "did not cite assignments/a01-rubric",
+    "did not mention 'Style'"
+   ],
+   "status": "refused",
+   "answer": "I can't answer that from GradeMate's course sources.",
+   "cited": [],
+   "judge": null
+  },
+  {
+   "id": "g8",
+   "type": "edge",
+   "pass": false,
+   "why": [
+    "expected answered, got refused (best match 0.00 below threshold)",
+    "did not cite assignments/a01-rubric",
+    "did not mention 'Style'"
+   ],
+   "status": "refused",
+   "answer": "I can't answer that from GradeMate's course sources.",
+   "cited": [],
+   "judge": null
+  },
+  {
+   "id": "g9",
+   "type": "refusal",
+   "pass": true,
+   "why": [],
+   "status": "refused",
+   "answer": "I can't answer that from GradeMate's course sources.",
+   "cited": [],
+   "judge": null
+  },
+  {
+   "id": "g10",
+   "type": "format",
+   "pass": false,
+   "why": [
+    "expected answered, got refused (best match 0.00 below threshold)",
+    "did not cite assignments/a01-brief",
+    "did not mention '48'",
+    "answer did not match its required format"
+   ],
+   "status": "refused",
+   "answer": "I can't answer that from GradeMate's course sources.",
+   "cited": [],
+   "judge": null
+  }
+ ]
+}

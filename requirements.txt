@@ -1,1 +1,10 @@
 pytest
+pydantic
+Pillow
+numpy
+openai
+PyYAML
+fastapi
+uvicorn
+httpx
+mcp>=2.3
