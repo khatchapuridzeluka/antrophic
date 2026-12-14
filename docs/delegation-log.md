@@ -66,3 +66,15 @@
 - Golden set composition fixed to 2 factual / 1 reasoning / 1 edge / 1 refusal about GradeMate sources only.
 
 **How we verified.** Offline index build + `python -m evals.run_golden` and `pytest -q tests`.
+
+---
+
+## #4 · Lab 5 tools + HW2 ingest_submissions · slice-hw2-kalandadze
+
+**Driver:** Luka Kalandadze · **Reviewer:** (pending teammate) · **Agent:** Cursor Composer
+
+**What we asked.** Build Lab 5 tool infra (contracts, call_tool, MCP, golden runner) and wrap `unpack.ingest` as HW2 tool `ingest_submissions` with five golden cases including adversarial identity injection.
+
+**What came back wrong.** First sketch exposed `source`/`work` paths as tool arguments. Replaced with server env roots and `assignment_id` only. Instructor identity attempted as an argument in an early schema — removed; `Resolve` / header only.
+
+**How we verified.** `GRADEMATE_OFFLINE=1 pytest -q tests` including `tests/test_tool_golden.py` and `tests/test_mcp.py`.

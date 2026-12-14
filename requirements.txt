@@ -6,3 +6,5 @@ openai
 PyYAML
 fastapi
 uvicorn
+httpx
+mcp>=2.3

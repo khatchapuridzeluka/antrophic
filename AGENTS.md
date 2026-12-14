@@ -38,3 +38,5 @@ golden:   GRADEMATE_OFFLINE=1 .venv/bin/python -m evals.run_golden
 - Commit real student data, or run student code outside src/runner.py
 - Write anything back to Google Classroom
 - Prefill a hard-flagged extraction field for the instructor
+- Put a user, student or account id in a tool's arguments
+- Add a tool that deletes or sends without asking first

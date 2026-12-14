@@ -47,6 +47,45 @@ def stems(text: str) -> set[str]:
     return {w[:4] for w in words(text)}
 
 
+def complete_tools(messages: list[dict], tools: list[dict]) -> tuple[dict, SimpleNamespace]:
+    """Tiny offline stand-in: pick list_submissions / ingest_submissions from keywords."""
+    import json
+
+    names = {t["function"]["name"] for t in tools}
+    last_user = max(i for i, m in enumerate(messages) if m["role"] == "user")
+    q = (messages[last_user]["content"] or "").lower()
+    results = [json.loads(m["content"]) for m in messages[last_user + 1:] if m["role"] == "tool"]
+    call = None
+    content = None
+    if results:
+        content = "Done. " + " ".join(str(r) for r in results)[:400]
+    elif "ingest" in q or "unpack" in q:
+        if "ingest_submissions" in names:
+            call = ("ingest_submissions", {"assignment_id": "a01"})
+        else:
+            content = "Please sign in first: ingest is only for a signed-in instructor."
+    elif "list" in q or "submission" in q or "roster" in q:
+        if "list_submissions" in names:
+            call = ("list_submissions", {"assignment_id": "a01"})
+        else:
+            content = "list_submissions is not available."
+    else:
+        content = "I can list submissions or ingest an assignment. Which would you like?"
+    calls = [] if call is None else [
+        {"id": f"call_{len(messages)}", "name": call[0], "arguments": json.dumps(call[1])}
+    ]
+    out = {"content": content, "tool_calls": calls, "reasoning_details": None}
+    resp = SimpleNamespace(
+        model=MODEL,
+        usage=SimpleNamespace(
+            prompt_tokens=sum(len(str(m.get("content") or "").split()) for m in messages)
+            + 40 * len(tools),
+            completion_tokens=len((content or json.dumps(calls)).split()),
+        ),
+    )
+    return out, resp
+
+
 def complete_json(prompt: str) -> tuple[dict, SimpleNamespace]:
     # Image-extraction prompts do not contain SOURCES / QUESTION; return empty fields.
     if "SOURCES:" not in prompt or "QUESTION:" not in prompt:

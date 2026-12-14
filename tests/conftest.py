@@ -21,7 +21,11 @@ _tmp = tempfile.mkdtemp(prefix="grademate-tests-")
 os.environ["GRADEMATE_OFFLINE"] = "1"
 os.environ["GRADEMATE_USAGE_LOG"] = os.path.join(_tmp, "usage.jsonl")
 os.environ["GRADEMATE_ANSWER_LOG"] = os.path.join(_tmp, "answers.jsonl")
+os.environ["GRADEMATE_TOOL_LOG"] = os.path.join(_tmp, "tools.jsonl")
+os.environ["GRADEMATE_COURSE_ROOT"] = str(FIXTURE_COURSE)
+os.environ["GRADEMATE_WORK_DIR"] = os.path.join(_tmp, "work")
 os.environ.pop("GRADEMATE_MIN_SCORE", None)
+os.environ.pop("GRADEMATE_INSTRUCTOR", None)
 
 
 @pytest.fixture
