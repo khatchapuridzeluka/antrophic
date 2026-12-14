@@ -29,7 +29,13 @@ public sealed class PolicyQuestionService
                 using var reader = new StreamReader(stream);
                 var text = reader.ReadToEnd().Trim();
                 var fileName = name[ResourcePrefix.Length..];
-                return new Passage(Path.GetFileNameWithoutExtension(fileName), $"data/grademate/corpus/{fileName}", text, Terms(text));
+                return new Passage
+                {
+                    Id = Path.GetFileNameWithoutExtension(fileName),
+                    Path = $"data/grademate/corpus/{fileName}",
+                    Text = text,
+                    Terms = Terms(text),
+                };
             })
             .ToArray();
     }
@@ -43,15 +49,23 @@ public sealed class PolicyQuestionService
             .OrderByDescending(candidate => candidate.Score)
             .ThenBy(candidate => candidate.Passage.Id, StringComparer.Ordinal)
             .Take(k)
-            .Select(candidate => new PolicyCitation(candidate.Passage.Id, candidate.Passage.Path, candidate.Passage.Text))
+            .Select(candidate => new PolicyCitation
+            {
+                Id = candidate.Passage.Id,
+                Path = candidate.Passage.Path,
+                Quote = candidate.Passage.Text,
+            })
             .ToArray();
 
-        return citations.Length == 0
-            ? new PolicyAnswer(Refusal, [], false)
-            : new PolicyAnswer(
-                string.Join("\n\n", citations.Select(citation => $"{citation.Quote} [{citation.Id}]")),
-                citations,
-                true);
+        var grounded = citations.Length > 0;
+        return new PolicyAnswer
+        {
+            Answer = grounded
+                ? string.Join("\n\n", citations.Select(citation => $"{citation.Quote} [{citation.Id}]"))
+                : Refusal,
+            Citations = citations,
+            Grounded = grounded,
+        };
     }
 
     private static HashSet<string> Terms(string text)
@@ -62,5 +76,14 @@ public sealed class PolicyQuestionService
             .ToHashSet(StringComparer.Ordinal);
     }
 
-    private sealed record Passage(string Id, string Path, string Text, HashSet<string> Terms);
+    private sealed record Passage
+    {
+        public required string Id { get; init; }
+
+        public required string Path { get; init; }
+
+        public required string Text { get; init; }
+
+        public required HashSet<string> Terms { get; init; }
+    }
 }

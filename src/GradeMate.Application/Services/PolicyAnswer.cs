@@ -1,3 +1,10 @@
 namespace GradeMate.Application.Services;
 
-public sealed record PolicyAnswer(string Answer, IReadOnlyList<PolicyCitation> Citations, bool Grounded);
+public sealed record PolicyAnswer
+{
+    public required string Answer { get; init; }
+
+    public required IReadOnlyList<PolicyCitation> Citations { get; init; }
+
+    public required bool Grounded { get; init; }
+}
