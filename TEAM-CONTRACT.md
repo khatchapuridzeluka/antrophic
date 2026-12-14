@@ -5,9 +5,9 @@
 ## Members and roles
 | Name | GitHub | Primary role | Backup role |
 |---|---|---|---|
-| [Luka Kalandzadze] | [kalandadze] | Repo keeper: repo access, branch rules, CI, tags, submits team forms | Eval keeper |
-| [Luka Khachapuridze ] | [khatchapuridzeluka] | Spec keeper: keeps docs/spec.md and AGENTS.md true and current | Repo keeper |
-| [Davit Vacheishvili] | [Vache7722] | Eval keeper: evals/, golden set, committed results, usage log summaries | Feature lead |
+| Luka Kalandadze | kalandadze | Repo keeper: repo access, branch rules, CI, tags, submits team forms | Eval keeper |
+| Luka Khachapuridze | khatchapuridzeluka | Spec keeper: keeps docs/spec.md and AGENTS.md true and current | Repo keeper |
+| Davit Vacheishvili | Vache7722 | Eval keeper: evals/, golden set, committed results, usage log summaries | Feature lead |
 
 Roles stay fixed for the semester. The person who drives the AI agent rotates every slice, down this list, and the next person in the list reviews that pull request, so everyone drives at least one slice every two weeks. On Demo Day, anyone answers anything, so backup roles are how we learn each other's parts.
 
@@ -28,7 +28,6 @@ Step 2: if unresolved in one week, we bring it to the instructor together.
 No-show rule: after 2 missed syncs or 2 missed tasks without notice, we raise it with the instructor, and that person's open work is redistributed so deadlines are still met.
 
 Signed (a commit from each member on this file counts as a signature):
-- [ ] [D.Vacheishvili ]
-- [ ] [L.Khachapuridze ]
-- [ ] [L.Kalandadze]
-- [ ] [Name Surname]
+- [x] D. Vacheishvili
+- [x] L. Khachapuridze
+- [x] L. Kalandadze

@@ -1,1 +1,8 @@
 pytest
+pydantic
+Pillow
+numpy
+openai
+PyYAML
+fastapi
+uvicorn

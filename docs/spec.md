@@ -61,8 +61,8 @@ All development and evaluation uses a **synthetic course** we create ourselves: 
 ## Roadmap (how the course weeks map onto the product)
 | Week | Adds |
 |---|---|
-| 3 · Multimodal | Read screenshots or diagrams included in a submission, with a "not sure" path |
-| 4 · RAG | Ground feedback in the rubric, brief, and course notes, with citations to rubric items |
+| 3 · Multimodal | Read screenshots or diagrams included in a submission, with a "not sure" path (`docs/multimodal-spec.md`, `src/extract.py`, `src/checks.py`) |
+| 4 · RAG | Ground instructor Q&A and feedback context in the rubric, brief, and course notes, with citations (`docs/retrieval-spec.md`, `evals/golden.yaml`) |
 | 5 · Tools / MCP | Source adapters (Classroom, Teams, other drops) and the test runner, exposed as tools |
 | 6 · State | Per-student memory of recurring mistakes, deletable on request |
 | 7 · Agent | Supervised loop: list → ingest → test → draft → flag, with retries and stop rules |
