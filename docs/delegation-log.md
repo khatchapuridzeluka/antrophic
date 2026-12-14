@@ -78,3 +78,11 @@
 **What came back wrong.** First sketch exposed `source`/`work` paths as tool arguments. Replaced with server env roots and `assignment_id` only. Instructor identity attempted as an argument in an early schema — removed; `Resolve` / header only.
 
 **How we verified.** `GRADEMATE_OFFLINE=1 pytest -q tests` including `tests/test_tool_golden.py` and `tests/test_mcp.py`.
+
+---
+
+## Course catch-up · December 14, 2026
+
+**Delegated to Codex.** Compared the course briefs against the checked-out branches, added explicit session memory, structured model streaming and supervised intake, wired model fallback into grounded Q&A, and recorded offline gate evidence in the audit.
+
+**Verification.** Offline tests cover session scope, expiry and deletion, write confirmation and its four-step limit, provider fallback, and the source-support judge. The default golden run passed 10/10. Disabling retrieval produced 2/10 and exit status 1. Teammate review and live provider measurements are pending.

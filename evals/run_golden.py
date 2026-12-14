@@ -7,12 +7,14 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
 import yaml
 
+from evals.judge import JUDGE_MODEL, THRESHOLD, judge
 from src.answer import answer
 from src.index import load
 from src.llm import CHAT_MODEL, OFFLINE, embed_model_name
@@ -36,16 +38,27 @@ def score(item: dict, result) -> tuple[bool, list[str]]:
             for m in item.get("must_mention", [])
             if m.lower() not in text
         ]
+        if "must_match" in item and not re.search(item["must_match"], result.text):
+            why.append("answer did not match its required format")
     return (not why), why
 
 
 def run(k: int = 5) -> dict:
     spec = yaml.safe_load(GOLDEN.read_text(encoding="utf-8"))
     index = load()
+    chunk_text = {chunk.id: chunk.text for chunk in index.chunks}
     rows = []
     for item in spec["items"]:
         result = answer(index, item["question"], k=k)
         ok, why = score(item, result)
+        verdict = None
+        if ok and result.status == "answered":
+            sources = "\n\n".join(chunk_text[source["chunk_id"]] for source in result.sources)
+            support, reason = judge(item["question"], sources, result.text, item.get("must_mention"))
+            verdict = {"score": support, "reason": reason}
+            if support < THRESHOLD:
+                ok = False
+                why.append(f"judge: {support:.2f} below {THRESHOLD:.2f}: {reason}")
         rows.append({
             "id": item["id"],
             "type": item["type"],
@@ -54,6 +67,7 @@ def run(k: int = 5) -> dict:
             "status": result.status,
             "answer": result.text,
             "cited": [s["doc_id"] for s in result.sources],
+            "judge": verdict,
         })
         print(f"{'PASS' if ok else 'FAIL'}  {item['id']}  {item['type']:<9}  {item['question']}")
         for w in why:
@@ -64,6 +78,7 @@ def run(k: int = 5) -> dict:
         "mode": "offline" if OFFLINE else "live",
         "chat_model": "offline/extractive" if OFFLINE else CHAT_MODEL,
         "embed_model": embed_model_name(),
+        "judge_model": JUDGE_MODEL,
         "k": k,
         "passed": passed,
         "total": len(rows),

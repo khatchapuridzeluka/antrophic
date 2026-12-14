@@ -10,6 +10,7 @@ from pathlib import Path
 
 from pydantic import ValidationError
 
+from .guard import allow
 from .llm import complete_tools, ms_since
 from .tools import Tool, ToolFailure, instructor_key, tools_for
 
@@ -55,19 +56,26 @@ def call_tool(call: dict, allowed: dict[str, Tool], instructor: str | None) -> d
 
 
 def act(question: str, instructor: str | None = None, llm=complete_tools) -> Reply:
+    return run_turn(question, instructor, llm)
+
+
+def run_turn(question, instructor, llm, *, rounds=MAX_ROUNDS, dispatch=call_tool, system=SYSTEM) -> Reply:
+    who = instructor or "visitor"
+    if not allow(who):
+        return Reply("stopped", "Slow down.", [])
     allowed = tools_for(instructor)
     messages = [
-        {"role": "system", "content": SYSTEM},
+        {"role": "system", "content": system},
         {"role": "user", "content": question},
     ]
     calls: list[dict] = []
-    for _ in range(MAX_ROUNDS):
+    for _ in range(rounds):
         msg = llm(messages, [t.schema() for t in allowed.values()])
         if not msg["tool_calls"]:
             return Reply("answered", msg["content"] or "", calls)
         messages.append(as_assistant(msg))
         for call in msg["tool_calls"]:
-            outcome = call_tool(call, allowed, instructor)
+            outcome = dispatch(call, allowed, instructor)
             calls.append(outcome)
             messages.append({
                 "role": "tool",
@@ -76,7 +84,7 @@ def act(question: str, instructor: str | None = None, llm=complete_tools) -> Rep
             })
     return Reply(
         "stopped",
-        f"I couldn't finish that in {MAX_ROUNDS} steps. Nothing else was changed.",
+        f"I couldn't finish that in {rounds} steps. Nothing else was changed.",
         calls,
     )
 

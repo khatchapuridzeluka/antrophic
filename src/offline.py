@@ -10,6 +10,8 @@ from types import SimpleNamespace
 
 import numpy as np
 
+from .guard import FENCE
+
 MODEL = "offline/trigram-hash"
 DIMS = 512
 
@@ -101,9 +103,12 @@ def complete_json(prompt: str) -> tuple[dict, SimpleNamespace]:
         return out, resp
 
     head, question = prompt.split("QUESTION:", 1)
+    # Citation requests describe the output format, not the facts to look up.
+    question = re.sub(r"\?\s+cite (?:that number|the source|your answer)\.?\s*$", "?", question, flags=re.I)
     q = stems(question)
     cited, parts = [], []
     for n, header, body in _SOURCE.findall(head):
+        body = body.replace(FENCE, "").strip()
         overlap = len(q & stems(header + " " + body)) / max(1, len(q))
         if overlap >= 0.6 and len(cited) < 2:
             sentences = re.split(r"(?<=[.!?])\s+", body.strip())

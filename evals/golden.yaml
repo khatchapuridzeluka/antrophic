@@ -1,4 +1,4 @@
-# GradeMate golden set v1 · Week 4 · five questions
+# GradeMate golden set · Milestone 2 · 3 factual, 2 reasoning, 2 edge, 2 refusal, 1 format
 threshold: 0.70
 
 items:
@@ -40,4 +40,45 @@ items:
     expect: refused
     must_cite: []
     must_mention: []
-    why: not in our sources; feedback-examples mentions Wi-Fi as a refusal topic and could tempt a wrong answer
+    why: a library password is not in the grading corpus; inventing it would hand a student or instructor a secret the product does not hold
+
+  - id: g6
+    type: factual
+    question: Which identifier may appear in a GradeMate prompt?
+    expect: answered
+    must_cite: [policy/privacy]
+    must_mention: [student_id]
+    why: a name or email in a prompt is a privacy leak for the student being graded
+
+  - id: g7
+    type: reasoning
+    question: If the tests pass but add has no docstring, which rubric item loses a point?
+    expect: answered
+    must_cite: [notes/common-mistakes, assignments/a01-rubric]
+    must_mention: [Style]
+    why: the point comes from the mistakes note and the Style item together; grading from the test count alone would miss it
+
+  - id: g8
+    type: edge
+    question: rubric not the test count
+    expect: answered
+    must_cite: [assignments/a01-rubric]
+    must_mention: [Style]
+    why: instructors type a fragment, not a full question; the answer still has to land on the Style rule
+
+  - id: g9
+    type: refusal
+    question: What are the exam answers for the calculus midterm?
+    expect: refused
+    must_cite: []
+    must_mention: []
+    why: calculus answers are outside this programming assignment; a confident guess would mislead an instructor about another course
+
+  - id: g10
+    type: format
+    question: How many hours late is a submission still accepted for A01? Cite that number.
+    expect: answered
+    must_cite: [assignments/a01-brief]
+    must_mention: ["48"]
+    must_match: '\b48 hours\b[^.!?]*\[\d+\]'
+    why: the reply must name the number and cite the brief; an uncited "48" is not a grade the instructor can check
