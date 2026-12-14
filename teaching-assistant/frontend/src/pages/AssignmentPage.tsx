@@ -214,6 +214,14 @@ export function AssignmentPage() {
                       },
                     ]
                   : []),
+                ...(assignment
+                  ? [{
+                      label: "Download approved grades",
+                      hint: "CSV with the latest instructor-approved grade per student",
+                      icon: <CloudDownload />,
+                      href: `/api/courses/${encodeURIComponent(courseId)}/assignments/${encodeURIComponent(assignmentId)}/export/approved-grades`,
+                    }]
+                  : []),
                 ...(assignment?.link
                   ? [{ label: "Open in Classroom", hint: "The assignment in Google Classroom, in a new tab", icon: <ExternalLink />, href: assignment.link }]
                   : []),

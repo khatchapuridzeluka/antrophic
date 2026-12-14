@@ -1,5 +1,7 @@
 # GradeMate · Safety and Evaluation Audit
 
+> This document describes the Python lab implementation. See the [course checklist](course-status.md) for the .NET migration.
+
 Team members are listed in the [team contract](../TEAM-CONTRACT.md). Evidence uses the synthetic GradeMate course.
 
 ## Part A · Evaluation

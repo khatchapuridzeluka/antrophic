@@ -122,7 +122,7 @@ function Wordmark() {
   return (
     <Link to="/" className="flex min-w-0 items-center gap-2.5" title="Home">
       <LogoMark />
-      <span className="truncate text-[15px] font-semibold leading-none tracking-[-0.01em] text-ink">Teaching Assistant</span>
+      <span className="truncate text-[15px] font-semibold leading-none tracking-[-0.01em] text-ink">GradeMate</span>
     </Link>
   );
 }

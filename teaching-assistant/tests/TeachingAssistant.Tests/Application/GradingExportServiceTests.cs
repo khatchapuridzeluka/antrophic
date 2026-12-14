@@ -1,3 +1,4 @@
+using System.Text;
 using TeachingAssistant.Application.Interfaces;
 using TeachingAssistant.Application.Models;
 using TeachingAssistant.Application.Services;
@@ -71,13 +72,45 @@ public class GradingExportServiceTests
         Assert.Null(await Service().ExportPdfAsync(Guid.NewGuid(), TestContext.Current.CancellationToken));
     }
 
+    [Fact]
+    public async Task AssignmentCsv_ExportsOnlyTheLatestApprovedReportPerStudent()
+    {
+        for (var i = 0; i < 30; i++)
+        {
+            var report = _fakes.Review(_fakes.Graded(studentId: $"s-{i:D2}"));
+            if (i < 10)
+            {
+                report.Approve(Now);
+            }
+        }
+
+        var latestDraft = _fakes.Graded(studentId: "s-00");
+        var latest = _fakes.Review(latestDraft);
+        latest.Save(latestDraft, 92, null, "Reviewed again", [], Now.AddDays(1));
+        latest.Approve(Now.AddDays(1));
+        _fakes.Review(_fakes.Graded(assignmentId: "different-assignment")).Approve(Now);
+        _fakes.Review(_fakes.Graded(courseId: "different-course")).Approve(Now);
+
+        var file = await Service().ExportApprovedCsvAsync("course", "a-2", TestContext.Current.CancellationToken);
+
+        Assert.Equal("text/csv; charset=utf-8", file.ContentType);
+        var lines = Encoding.UTF8.GetString(file.Content).Split("\r\n", StringSplitOptions.RemoveEmptyEntries);
+        Assert.Equal(11, lines.Length);
+        Assert.Equal("student_id,score,bonus,max_score,approved_at", lines[0]);
+        Assert.StartsWith("\"s-00\",92,,100,", lines[1]);
+        Assert.StartsWith("\"s-09\",85,5,100,", lines[^1]);
+    }
+
     private sealed class Fakes : IGradingStore, IGradingReportStore, ISubmissionStore, ICourseAssignmentStore, IGradingDocumentRenderer
     {
         public Task<IReadOnlyList<TeachingAssistant.Application.Models.DiscardedDraft>> GetDiscardedAsync(string? courseId, CancellationToken cancellationToken = default) =>
             throw new NotSupportedException();
 
-        public Task<IReadOnlyList<TeachingAssistant.Application.Models.ApprovedReport>> GetApprovedAsync(string? courseId, CancellationToken cancellationToken = default) =>
-            throw new NotSupportedException();
+        public Task<IReadOnlyList<ApprovedReport>> GetApprovedAsync(string? courseId, CancellationToken cancellationToken = default) =>
+            Task.FromResult<IReadOnlyList<ApprovedReport>>(_reports
+                .Where(report => report.Status == ReportStatus.Approved && (courseId is null || report.CourseId == courseId))
+                .Select(report => new ApprovedReport { Report = report, Draft = _gradings.Single(grade => grade.Id == report.GradingId) })
+                .ToList());
 
         private readonly List<AiGrading> _gradings = [];
         private readonly List<GradingReport> _reports = [];
@@ -85,9 +118,9 @@ public class GradingExportServiceTests
 
         public GradingDocument? Rendered { get; private set; }
 
-        public AiGrading Graded()
+        public AiGrading Graded(string courseId = "course", string assignmentId = "a-2", string studentId = "s-1")
         {
-            var submission = new Submission(SubmissionSource.GoogleClassroom, "course", "a-2", "s-1", "Nini Beridze", "sub-1", "folder", Now);
+            var submission = new Submission(SubmissionSource.GoogleClassroom, courseId, assignmentId, studentId, "Nini Beridze", "sub-1", "folder", Now);
             var version = submission.AddVersion(VersionStatus.Ready, null, "hash", "path", Now, Now, []);
             var grading = new AiGrading(version.Id, "model", "AI review", 85, 100, 5, 1, [], [], "{}",
                 [

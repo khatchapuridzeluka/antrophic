@@ -124,6 +124,19 @@ public class GradingController : ControllerBase
         return Ok(await _draftService.GetByCourseAsync(courseId, assignmentId, studentId: null, includeAll: true, cancellationToken));
     }
 
+    /// <summary>Downloads the latest approved grade per student for one assignment.</summary>
+    /// <response code="200">The CSV file</response>
+    [HttpGet("courses/{courseId}/assignments/{assignmentId}/export/approved-grades")]
+    [Produces("text/csv")]
+    [ProducesResponseType(typeof(FileResult), StatusCodes.Status200OK)]
+    public async Task<IActionResult> ExportApprovedCsvAsync(
+        string courseId, string assignmentId, [FromServices] ILogger<GradingController> logger, CancellationToken cancellationToken)
+    {
+        var file = await _exportService.ExportApprovedCsvAsync(courseId, assignmentId, cancellationToken);
+        logger.LogInformation("Prepared an assignment CSV of approved grades");
+        return File(file.Content, file.ContentType, file.FileName);
+    }
+
     /// <summary>
     /// Downloads one grading as a PDF report for the student: score, the review, mistakes and strengths, taken from the teacher's report when one exists and otherwise from the AI draft, with a banner saying whether it is approved; generated on request, never stored or sent anywhere.
     /// </summary>

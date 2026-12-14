@@ -1,5 +1,7 @@
 # Grounded Q&A model fallback
 
+> This document describes the Python lab implementation. See the [course checklist](course-status.md) for the .NET migration.
+
 1. Route structured answer generation for `/ask` after the usual retrieval check.
 2. Try `GRADEMATE_MODEL` first and `GRADEMATE_FALLBACK_MODEL` second. The defaults select Google and Anthropic models through OpenRouter.
 3. Give each model a 12-second client timeout with SDK retries disabled. Connection failures, timeouts, rate limits and temporary server errors can advance the chain. Invalid or unauthorized requests surface directly.

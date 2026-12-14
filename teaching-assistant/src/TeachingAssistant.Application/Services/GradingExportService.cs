@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text;
 using TeachingAssistant.Application.Contracts;
 using TeachingAssistant.Application.Interfaces;
@@ -27,6 +28,45 @@ public class GradingExportService : IGradingExportService
         _assignments = assignments;
         _renderer = renderer;
         _timeProvider = timeProvider;
+    }
+
+    public async Task<ExportedFile> ExportApprovedCsvAsync(
+        string courseId, string assignmentId, CancellationToken cancellationToken = default)
+    {
+        var approved = await _reports.GetApprovedAsync(courseId, cancellationToken);
+        var reports = approved
+            .Where(row => row.Report.Status == ReportStatus.Approved
+                && row.Report.CourseId == courseId
+                && row.Report.AssignmentId == assignmentId
+                && row.Draft.Status != GradingStatus.Discarded)
+            .GroupBy(row => row.Report.StudentId, StringComparer.Ordinal)
+            .OrderBy(group => group.Key, StringComparer.Ordinal)
+            .Select(group => group.OrderByDescending(row => row.Report.ApprovedAt)
+                .ThenByDescending(row => row.Report.Id)
+                .First());
+
+        var csv = new StringBuilder("student_id,score,bonus,max_score,approved_at\r\n");
+        foreach (var row in reports)
+        {
+            var report = row.Report;
+            var fields = new[]
+            {
+                CsvStudentId(report.StudentId),
+                report.Score?.ToString(CultureInfo.InvariantCulture),
+                report.Bonus?.ToString(CultureInfo.InvariantCulture),
+                row.Draft.MaxScore?.ToString(CultureInfo.InvariantCulture),
+                report.ApprovedAt?.ToString("O", CultureInfo.InvariantCulture),
+            };
+
+            csv.AppendJoin(',', fields).Append("\r\n");
+        }
+
+        return new ExportedFile
+        {
+            Content = Encoding.UTF8.GetBytes(csv.ToString()),
+            ContentType = "text/csv; charset=utf-8",
+            FileName = "approved-grades.csv",
+        };
     }
 
     public async Task<ExportedFile?> ExportPdfAsync(Guid gradingId, CancellationToken cancellationToken = default)
@@ -147,6 +187,18 @@ public class GradingExportService : IGradingExportService
             ApprovedAt = report?.ApprovedAt,
             GeneratedAt = _timeProvider.GetUtcNow(),
         };
+    }
+
+    private static string CsvStudentId(string id)
+    {
+        var trimmed = id.TrimStart();
+        if (id.StartsWith('\t') || id.StartsWith('\r') || id.StartsWith('\n')
+            || (trimmed.Length > 0 && trimmed[0] is '=' or '+' or '-' or '@'))
+        {
+            id = "'" + id;
+        }
+
+        return "\"" + id.Replace("\"", "\"\"") + "\"";
     }
 
     internal static string FileName(GradingDocument document)

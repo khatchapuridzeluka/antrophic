@@ -1,5 +1,7 @@
 # Confidence policy · Submission screenshot / diagram extraction
 
+> This document describes the Python lab implementation. See the [course checklist](course-status.md) for the .NET migration.
+
 ## 1 · Routes
 
 | Route | What it means | What the instructor sees | What gets created |

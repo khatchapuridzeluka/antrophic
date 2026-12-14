@@ -4,7 +4,7 @@ import { signInUrl } from "../api/client";
 import { buttonClass, Card } from "../components/ui";
 
 const errors: Record<string, string> = {
-  "not-allowed": "This Google account is not allowed to use the Teaching Assistant. Sign in with the teacher's account.",
+  "not-allowed": "This Google account is not allowed to use GradeMate. Sign in with the teacher's account.",
   failed: "Google sign-in did not complete. Try again.",
 };
 
@@ -18,7 +18,7 @@ export function SignInPage() {
       <Card className="w-full max-w-[380px] px-6 py-6">
         <div className="flex items-center gap-2.5">
           <Lock className="h-5 w-5 text-accent" />
-          <h1 className="text-lg font-semibold text-ink">Teaching Assistant</h1>
+          <h1 className="text-lg font-semibold text-ink">GradeMate</h1>
         </div>
         <p className="mt-2 text-sm text-ink-muted">Sign in with the teacher's Google account to continue.</p>
         {error && <p className="mt-4 rounded-md bg-danger-tint px-3 py-2 text-sm text-danger-ink">{error}</p>}
