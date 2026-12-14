@@ -1,0 +1,15 @@
+using GradeMate.Application.Contracts;
+using GradeMate.Domain.Grading;
+using GradeMate.Domain.Ingestion;
+
+namespace GradeMate.Application.Services;
+
+internal static class SubmissionStatus
+{
+    public static void Record(Submission submission, SubmissionResponse item, DateTimeOffset syncedAt)
+    {
+        submission.UpdateStudentName(item.StudentName);
+        submission.RecordStatus(item.State, item.Late, item.AssignedGrade,
+            item.GradeHistory.Select(g => new GradeEvent(g.Kind, g.PointsEarned, g.MaxPoints, g.At)), syncedAt);
+    }
+}

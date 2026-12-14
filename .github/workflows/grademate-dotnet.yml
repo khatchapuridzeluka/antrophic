@@ -10,9 +10,6 @@ jobs:
     name: .NET and sandbox tests
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    defaults:
-      run:
-        working-directory: teaching-assistant
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
@@ -21,7 +18,19 @@ jobs:
       - name: Build the test sandbox
         run: docker build -t ta-java:27 sandbox/java
       - name: Run backend tests
-        run: dotnet test --project tests/TeachingAssistant.Tests
+        run: dotnet test --project tests/GradeMate.Tests
+
+  golden:
+    name: GradeMate policy golden gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Evaluate policy answers
+        run: dotnet run --project evals/grademate
 
   frontend:
     name: Frontend type check and build
@@ -29,13 +38,13 @@ jobs:
     timeout-minutes: 15
     defaults:
       run:
-        working-directory: teaching-assistant/frontend
+        working-directory: frontend
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 24
           cache: npm
-          cache-dependency-path: teaching-assistant/frontend/package-lock.json
+          cache-dependency-path: frontend/package-lock.json
       - run: npm ci
       - run: npm run build

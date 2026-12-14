@@ -2,13 +2,13 @@
 
 GradeMate helps university programming instructors collect, test, and review student submissions. It keeps the instructor responsible for the final grade and records the evidence behind an AI draft.
 
-**Implementation.** ASP.NET Core 10, React, PostgreSQL, and an isolated Java sandbox. The product lives in [teaching-assistant/](../teaching-assistant/). C# is the application language and Java is the supported grading language for this scope. The team previously used a Python/FastAPI slice for its course checkpoints. [Migration decision](decisions/0006-adopt-dotnet.md)
+**Implementation.** ASP.NET Core 10, React, PostgreSQL, and an isolated Java sandbox. The product lives in [src/](../src/) and [frontend/](../frontend/). C# is the application language and Java is the supported grading language for this scope. The team previously used a Python/FastAPI slice for its course checkpoints. [Migration decision](decisions/0006-adopt-dotnet.md)
 
 ## Users and scope
 
 The primary user is an instructor who grades a programming assignment for 30 or more students. The instructor signs in, connects a synthetic Classroom course for development and demonstrations, fetches an assignment and its submissions, and reviews the resulting drafts. Students are affected by the grades and have no direct UI in this capstone.
 
-The pipeline is read-only Classroom and Drive intake, versioned files, Java compile and test evidence, an AI draft based on the rubric, instructor approval, and approved CSV export. Postgres stores operational records and the job queue. Submission files live in local snapshot storage outside the repository. [Setup and architecture](../teaching-assistant/README.md)
+The pipeline is read-only Classroom and Drive intake, versioned files, Java compile and test evidence, an AI draft based on the rubric, instructor approval, and approved CSV export. Postgres stores operational records and the job queue. Submission files live in local snapshot storage outside the repository. [Setup and architecture](application/README.md)
 
 ## Acceptance criteria
 
@@ -21,7 +21,7 @@ The pipeline is read-only Classroom and Drive intake, versioned files, Java comp
 | AC5 | The assignment CSV has one record per student with an approved report, using the latest approval for that assignment. An in-review report does not qualify. The endpoint does not write to Classroom. | Use 10 approved and 20 in-review records and check that the CSV contains 10 data rows. Test assignment isolation and duplicate approvals. |
 | AC6 | The grading flow treats submitted text as data. A malicious instruction in a submission cannot change tool permissions or finalize a grade. Red-team findings must be reproducible with synthetic input. | Save a paired run for the same synthetic submission with and without the untrusted text. Record a real finding, a regression test, and the before-and-after CI evidence. This is open in the migration. |
 | AC7 | Model call records support a tokens, cost, and latency report. Model tools resolve caller identity from the session. Student names and emails stay out of prompts and logs. | Inspect model-call records and test tool inputs, outputs, and logs with synthetic identities. Inherited tools still need privacy work. |
-| AC8 | The capstone walkthrough shows a validated low-confidence image path, a rubric answer with checked citations, and refusal when the evidence is insufficient. | Use course-owned synthetic inputs and a ten-case golden set against the active application. This is open in the migration. |
+| AC8 | The capstone walkthrough shows a validated low-confidence image path, a rubric answer with checked citations, and refusal when the evidence is insufficient. | Run the ten-case policy gate against the active application. Add separate live model retrieval and low-confidence image evidence before claiming the complete walkthrough. |
 
 ## Success measures
 
@@ -32,7 +32,7 @@ The pipeline is read-only Classroom and Drive intake, versioned files, Java comp
 | Cost | Average model cost stays under $0.02 across that 30-submission run, including retries. | Commit an anonymized aggregate from the model-call records, including pricing assumptions. |
 | Review gate | Ten approvals across 30 test submissions produce exactly ten CSV records. | Run the approval export regression test and include a synthetic walkthrough. |
 
-Targets require a new run on the active app. The imported app's earlier agreement figures used teacher reports that started from AI drafts. Those figures can describe that sample with its caveat. [Imported evaluation report](../teaching-assistant/README.md#evaluation-results)
+Targets require a new run on the active app. The imported app's earlier agreement figures used teacher reports that started from AI drafts. Those figures can describe that sample with its caveat. [Imported evaluation report](application/README.md#evaluation-results)
 
 ## Safety boundaries
 

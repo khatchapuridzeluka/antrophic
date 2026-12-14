@@ -19,7 +19,7 @@ flowchart TD
     Model --> API
 ```
 
-The API stores submissions and assignment instructions as versioned snapshots. Java compilation and tests supply evidence for rubric grading. The model writes drafts and feedback, proposes tests and adapters, and supports chat and analysis. The job worker runs these operations and records their results. The instructor approves individual reports; assignment export selects the latest approved report for each student. The [app architecture](../teaching-assistant/README.md#architecture) and [API guide](../teaching-assistant/docs/API.md) show the implementation paths. A scored retrieval pipeline and a validated image-confidence route still need to be implemented for this app.
+The API stores submissions and assignment instructions as versioned snapshots. Java compilation and tests supply evidence for rubric grading. The model writes drafts and feedback, proposes tests and adapters, and supports chat and analysis. The job worker runs these operations and records their results. The instructor approves individual reports; assignment export selects the latest approved report for each student. The [app architecture](application/README.md#architecture) and [API guide](application/API.md) show the implementation paths. The policy endpoint ranks a synthetic corpus and returns exact cited excerpts or a refusal. An embedding-backed, model-generated path and a validated image-confidence route remain open.
 
 ## 3 · Risks and controls
 
@@ -33,11 +33,11 @@ The API stores submissions and assignment instructions as versioned snapshots. J
 
 ## 4 · Evaluation
 
-The active app includes service and sandbox tests and a comparison view for drafts and instructor reports. Run the synthetic export regression test in the migration CI. For Lab 4, run the active app on a five-question retrieval set and commit both the results and the tuning decision. For Milestone 2, expand it to the ten-case rubric mix and link passing and deliberately failing CI runs. Apply the threshold to the app that generated the answers. [Course checklist](course-status.md)
+The active app includes service and sandbox tests and a comparison view for drafts and instructor reports. Run the synthetic export regression test in the migration CI. For Lab 4, run the active app on a five-question retrieval set and commit both the results and the tuning decision. The .NET policy evaluator has the ten-case rubric mix. Link passing and deliberately failing CI runs. Apply the threshold to the app that generated the answers. [Course checklist](course-status.md)
 
 ## 5 · Token budget
 
-`RecordingLanguageModel` and the model usage view provide token counts and latency. The team will collect a 30-submission synthetic run with the model and pricing recorded. Derive the monthly estimate by multiplying the measured mean grading cost by expected assignments and submissions. Compare retrieval against full-context input on the same questions and publish the token, cost, latency, and quality differences. This draft carries no measured budget for the migration branch. [Usage recorder](../teaching-assistant/src/TeachingAssistant.Application/Services/RecordingLanguageModel.cs)
+`RecordingLanguageModel` and the model usage view provide token counts and latency. The team will collect a 30-submission synthetic run with the model and pricing recorded. Derive the monthly estimate by multiplying the measured mean grading cost by expected assignments and submissions. Compare retrieval against full-context input on the same questions and publish the token, cost, latency, and quality differences. This draft carries no measured budget for the migration branch. [Usage recorder](../src/GradeMate.Application/Services/RecordingLanguageModel.cs)
 
 ## 6 · Team, roles, and decisions
 

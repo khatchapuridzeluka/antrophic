@@ -1,0 +1,29 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+    <ItemGroup>
+      <ProjectReference Include="..\GradeMate.Domain\GradeMate.Domain.csproj" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <InternalsVisibleTo Include="GradeMate.Tests" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <!-- The model's fixed instructions, read by Prompts/PromptLibrary.cs -->
+      <EmbeddedResource Include="../../data/grademate/corpus/*.md" LogicalName="GradeMate.Policy.%(Filename)%(Extension)" />
+      <EmbeddedResource Include="Prompts\*.md" LogicalName="GradeMate.Application.Prompts.%(Filename)%(Extension)" />
+      <!-- The teacher's short Checkstyle rule list, sent into the sandbox by Services/JavaBuildCheck.cs -->
+      <EmbeddedResource Include="Checks\checkstyle.xml" LogicalName="GradeMate.Application.Checks.checkstyle.xml" />
+      <EmbeddedResource Include="Checks\pmd.xml" LogicalName="GradeMate.Application.Checks.pmd.xml" />
+    </ItemGroup>
+
+    <PropertyGroup>
+        <TargetFramework>net10.0</TargetFramework>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+        <!-- XML doc comments on contracts flow into the API's OpenAPI document -->
+        <GenerateDocumentationFile>true</GenerateDocumentationFile>
+        <NoWarn>$(NoWarn);CS1591</NoWarn>
+    </PropertyGroup>
+
+</Project>

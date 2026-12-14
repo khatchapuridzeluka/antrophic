@@ -100,3 +100,15 @@
 The request was to make the imported application the active GradeMate product and align the spec and course documents. Luka approved the new backend and frontend test workflow separately. The migration integrates the earlier coursework on a local branch, changes the product-facing labels, and adds assignment CSV export using instructor-approved reports.
 
 The regression case `AssignmentCsv_ExportsOnlyTheLatestApprovedReportPerStudent` covers the 10-approved/20-in-review fixture, batches from other assignments and courses, and duplicate approvals. The controller records an export event without student identifiers. The earlier Python suite passed 88 tests. .NET verification is pending because the SDK was unavailable in the shell. Frontend verification is pending because npm could not fetch a missing dependency. Course deliverables without evidence are listed in the [course checklist](course-status.md).
+
+---
+
+## Root layout and policy gate · December 15, 2026
+
+**Requested by** Luka Kalandadze
+
+**Agent** Codex
+
+The import was already on GitHub main. The follow-up branch incorporates the verified main commit, moves the application into the course layout, renames the projects, and adds the policy question service and its synthetic CI gate. It preserves the earlier Python tests and audit evidence.
+
+The Python suite passed all 88 tests. An independent fixture check of the retrieval rule returned 10/10 for normal retrieval and 2/10 for disabled retrieval. This check did not execute the .NET assembly. The .NET SDK was unavailable, Docker socket access was denied, and the npm registry could not be reached in the working environment. Teammate review, actual CI evidence, and the live model and safety exercises are pending.
