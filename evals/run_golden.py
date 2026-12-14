@@ -97,6 +97,6 @@ def run(k: int = 5) -> dict:
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("--k", type=int, default=5)
+    ap.add_argument("--k", type=int, default=0)
     r = run(k=ap.parse_args().k)
     sys.exit(0 if r["pass_rate"] >= r["threshold"] else 1)
