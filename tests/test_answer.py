@@ -6,6 +6,14 @@ import pytest
 from src.answer import REFUSAL, Reply, answer, check_citations
 
 
+def test_offline_answer_cites_late_window_with_format_request(index):
+    result = answer(index, "How many hours late is a submission still accepted for A01? Cite that number.")
+    assert result.status == "answered"
+    assert "48 hours" in result.text
+    assert {source["doc_id"] for source in result.sources} == {"assignments/a01-brief"}
+    assert "<<<untrusted>>>" not in result.text
+
+
 def reply(text, cites, grounded=True):
     return Reply(answer=text, citations=cites, grounded=grounded)
 

@@ -64,7 +64,7 @@ def cost_usd(model: str, tokens_in: int, tokens_out: int) -> float:
     return round((tokens_in * price_in + tokens_out * price_out) / 1_000_000, 6)
 
 
-def log_usage(resp, latency_ms: int = 0, kind: str = "chat") -> dict:
+def log_usage(resp, latency_ms: int = 0, kind: str = "chat", *, ttft_ms: int | None = None) -> dict:
     usage = getattr(resp, "usage", None)
     tokens_in = getattr(usage, "prompt_tokens", 0) or 0
     tokens_out = getattr(usage, "completion_tokens", 0) or 0
@@ -78,6 +78,8 @@ def log_usage(resp, latency_ms: int = 0, kind: str = "chat") -> dict:
         "cost_usd": cost_usd(model, tokens_in, tokens_out),
         "latency_ms": latency_ms,
     }
+    if kind == "stream":
+        line["ttft_ms"] = ttft_ms
     LOG_PATH.parent.mkdir(parents=True, exist_ok=True)
     with LOG_PATH.open("a") as f:
         f.write(json.dumps(line) + "\n")
@@ -86,7 +88,10 @@ def log_usage(resp, latency_ms: int = 0, kind: str = "chat") -> dict:
     return line
 
 
-def complete_json(prompt: str, image: bytes | None = None, schema: dict | None = None) -> dict:
+def complete_json(
+    prompt: str, image: bytes | None = None, schema: dict | None = None, *,
+    model: str | None = None, timeout: float | None = None,
+) -> dict:
     if OFFLINE:
         t0 = time.perf_counter()
         out, resp = offline.complete_json(prompt)
@@ -96,8 +101,9 @@ def complete_json(prompt: str, image: bytes | None = None, schema: dict | None =
     if image is not None:
         content.append({"type": "image_url", "image_url": {"url": data_url(image)}})
     t0 = time.perf_counter()
-    resp = client.chat.completions.create(
-        model=CHAT_MODEL,
+    chat = client if timeout is None else client.with_options(timeout=timeout, max_retries=0)
+    resp = chat.chat.completions.create(
+        model=model or CHAT_MODEL,
         messages=[{"role": "user", "content": content}],
         response_format={"type": "json_schema",
                          "json_schema": {"name": "reply", "schema": schema or {}, "strict": True}},
@@ -115,6 +121,36 @@ def embed(texts: list[str]) -> np.ndarray:
     log_usage(resp, latency_ms=ms_since(t0), kind="embed")
     v = np.array([d.embedding for d in resp.data], dtype=np.float32)
     return v / np.linalg.norm(v, axis=1, keepdims=True)
+
+
+def stream_json(prompt: str, *, schema: dict, report, model=None, timeout=None) -> dict:
+    """Collect a structured model stream before unverified text reaches a client."""
+    t0 = time.perf_counter()
+    if OFFLINE:
+        payload, response = offline.complete_json(prompt)
+        report(log_usage(response, latency_ms=ms_since(t0), kind="stream", ttft_ms=ms_since(t0)))
+        return payload
+
+    chat = client if timeout is None else client.with_options(timeout=timeout, max_retries=0)
+    pieces = []
+    ttft = None
+    response = None
+    with chat.chat.completions.create(
+        model=model or CHAT_MODEL,
+        messages=[{"role": "user", "content": prompt}],
+        response_format={"type": "json_schema", "json_schema": {"name": "reply", "schema": schema, "strict": True}},
+        temperature=0,
+        stream=True,
+        stream_options={"include_usage": True},
+    ) as chunks:
+        for chunk in chunks:
+            response = chunk
+            if chunk.choices and chunk.choices[0].delta.content:
+                if ttft is None:
+                    ttft = ms_since(t0)
+                pieces.append(chunk.choices[0].delta.content)
+    report(log_usage(response, latency_ms=ms_since(t0), kind="stream", ttft_ms=ttft))
+    return json.loads("".join(pieces))
 
 
 def complete_tools(messages: list[dict], tools: list[dict]) -> dict:

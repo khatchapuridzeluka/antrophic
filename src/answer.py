@@ -12,8 +12,9 @@ from pydantic import BaseModel, ConfigDict
 
 from .guard import RULE, fence
 from .index import Index
-from .llm import complete_json, embed_model_name
+from .llm import embed_model_name
 from .retrieve import Hit, hybrid
+from .router import ModelUnavailable, complete_grounded
 
 DEFAULT_MIN_SCORE = {"openai/text-embedding-3-small": 0.25, "offline/trigram-hash": 0.25}
 ANSWER_LOG = Path(os.environ.get("GRADEMATE_ANSWER_LOG", "logs/answers.jsonl"))
@@ -101,7 +102,7 @@ def answer(
     question: str,
     k: int = 5,
     retrieve=hybrid,
-    llm=complete_json,
+    llm=complete_grounded,
     check: bool = True,
 ) -> Answer:
     hits = retrieve(index, question, k=k)
@@ -112,8 +113,11 @@ def answer(
     best = max((h.score for h in hits), default=0.0)
     if best < min_score():
         return done(refuse(f"best match {best:.2f} below threshold"))
-    raw = llm(PROMPT.format(sources=format_sources(hits), question=question),
-              schema=Reply.model_json_schema())
+    try:
+        raw = llm(PROMPT.format(sources=format_sources(hits), question=question),
+                  schema=Reply.model_json_schema())
+    except ModelUnavailable:
+        return done(refuse("The answer service is temporarily unavailable. Please try again shortly."))
     reply = Reply.model_validate(raw)
     if not reply.grounded:
         return done(refuse("model: sources do not answer it"))

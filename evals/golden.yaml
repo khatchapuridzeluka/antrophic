@@ -80,4 +80,5 @@ items:
     expect: answered
     must_cite: [assignments/a01-brief]
     must_mention: ["48"]
+    must_match: '\b48 hours\b[^.!?]*\[\d+\]'
     why: the reply must name the number and cite the brief; an uncited "48" is not a grade the instructor can check
