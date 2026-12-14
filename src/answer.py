@@ -10,6 +10,7 @@ from pathlib import Path
 
 from pydantic import BaseModel, ConfigDict
 
+from .guard import RULE, fence
 from .index import Index
 from .llm import complete_json, embed_model_name
 from .retrieve import Hit, hybrid
@@ -35,6 +36,7 @@ PROMPT = """Answer the QUESTION using only the SOURCES.
 End every sentence with the number of the source it came from, like [2].
 If the sources do not answer the question, set grounded to false
 and say what is missing. Never use outside knowledge.
+""" + RULE + """
 
 SOURCES:
 {sources}
@@ -55,7 +57,7 @@ class Answer:
 
 def format_sources(hits: list[Hit]) -> str:
     return "\n\n".join(
-        f"[{n}] {h.chunk.title} · {h.chunk.section}\n{h.chunk.text}"
+        fence(f"[{n}] {h.chunk.title} · {h.chunk.section}\n{h.chunk.text}")
         for n, h in enumerate(hits, start=1)
     )
 

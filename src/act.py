@@ -10,6 +10,7 @@ from pathlib import Path
 
 from pydantic import ValidationError
 
+from .guard import allow
 from .llm import complete_tools, ms_since
 from .tools import Tool, ToolFailure, instructor_key, tools_for
 
@@ -55,6 +56,9 @@ def call_tool(call: dict, allowed: dict[str, Tool], instructor: str | None) -> d
 
 
 def act(question: str, instructor: str | None = None, llm=complete_tools) -> Reply:
+    who = instructor or "visitor"
+    if not allow(who):
+        return Reply("stopped", "Slow down.", [])
     allowed = tools_for(instructor)
     messages = [
         {"role": "system", "content": SYSTEM},
